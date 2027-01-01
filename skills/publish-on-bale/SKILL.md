@@ -55,7 +55,8 @@ All of it on a branch, as a PR.
 
    | Part | What the game does |
    |---|---|
-   | Ads | Hides every "watch ad" offer in web builds: Bale has no ad network |
+   | Ads | Hides every "watch ad" offer while `AdsManager.IsSupported` is false (ads package 2.3.0 or later): Bale has no ad network |
+| Other `noname-oneup` packages | Nothing. Consent, update check, notifications and rate us take care of web builds themselves from google-consent 1.1.1, game-update 1.0.4, firebase-notification 1.1.2 and rate-us 1.2.2 |
    | Shop | Uses the same store ids in Bale. Without a price the button shows the store warning and can't be pressed |
    | Waiting | No `Task.Delay` and no synchronous loading: both hang or fail on the web |
    | Cloud save (server) | Lists its save files for `BaleSaves`, loads the newer one at start, shows `BaleSaveQuestion`. What was paid for survives either answer |
@@ -87,8 +88,8 @@ After the yes, create it with the name and username from the sheet. BotFather's 
 Open the game three ways: main button, input bar button, direct link. Then play, open the shop, close and reopen to see the save. Ask the user to do the same on a real phone; a computer does not prove the phone.
 
 ### 7. Server
-1. Write the game's `Docs/Bale/server-config.json` from the package's `config.example.json`: origin of the web address, products and prices in rials, `/start` text, weekly post, news chats. Compare its product ids with the game's store ids one by one; the setup command refuses wrong settings and missing prices.
-2. The user needs an Ubuntu or Debian server and a domain already pointing to it. Give them the README's setup command ready to paste. It asks for the tokens, hidden.
+1. Enter the game id in `OneUp/Bale/Config`, then fill `OneUp/Bale/Server Settings` (Bale package 1.5.0 or later): web address, `/start` text and button, channel, group, weekly post, products with prices in rials. An editor script in the game sets `BaleServerSettings.GameProducts` from the shop's own list, so **Get Products From The Game** finds every id. **Create The Server's File** writes `Docs/Bale/server-config.json` and lists what is missing. Never edit that file by hand, and add a test that it equals what the settings write.
+2. The user needs an Ubuntu or Debian server and a domain already pointing to it. Give them the README's setup command ready to paste. It asks for the tokens, hidden. One server serves every game: for the next game they run the same command with that game's file, and the other games stay.
 3. Start with Bale's public **test wallet token** (in the payment section of docs.bale.ai): only the bot's owner can pay with it and no money moves.
 4. In `OneUp/Bale/Config` turn on the server, enter its address and the game id, then build and upload again.
 5. Check: `/start` gets the reply, prices show in toman, a test purchase gives the item, a purchase with the game closed right after paying arrives at the next start, a second device gets the save.
@@ -96,7 +97,7 @@ Open the game three ways: main button, input bar button, direct link. Then play,
 ### 8. Go live
 1. Repeat step 4 for the release bot and add it to the channel and group. Take the test bot out after the new one works.
 2. Put the release bot's username and links in the game and server config. Replace every temporary price.
-3. The user runs the setup command again and enters the real tokens. **A changed token needs a changed name:** setup keeps a token it already has, so name them `MY_GAME_TEST_BOT_TOKEN` and `MY_GAME_BOT_TOKEN`, and the same for the wallet.
+3. Turn off `testBot` in `OneUp/Bale/Server Settings` and create the file again: the release tokens get their own names, because setup keeps a token it already has under the same name. The user runs the setup command again and enters the real tokens.
 4. Build, upload, and repeat the checks of steps 6 and 7 with one small real purchase by the user.
 
 ## Report
