@@ -1,0 +1,9 @@
+{
+  "name": "publish-on-bale",
+  "version": "1.0.0",
+  "description": "Publish a Unity game on Bale: web build, hosting, bot, channel, group, links and payment server.",
+  "author": {
+    "name": "sajadimn"
+  },
+  "repository": "https://github.com/sajadimn/publish-on-bale"
+}

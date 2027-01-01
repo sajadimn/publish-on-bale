@@ -1,0 +1,14 @@
+{
+  "name": "publish-on-bale",
+  "description": "A Claude skill that publishes a Unity game on Bale.",
+  "owner": {
+    "name": "sajadimn"
+  },
+  "plugins": [
+    {
+      "name": "publish-on-bale",
+      "source": "./",
+      "description": "Publish a Unity game on Bale: web build, hosting, bot, channel, group, links and payment server."
+    }
+  ]
+}
