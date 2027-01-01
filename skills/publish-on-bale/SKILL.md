@@ -44,13 +44,13 @@ All of it on a branch, as a PR.
    | Package | Gives |
    |---|---|
    | `noname-oneup-bale` | Player, invites, web page, the server, saves, weekly list |
-   | `noname-oneup-build-pipeline` | `Web_Bale` and `Dev_Bale` builds, smaller textures, start scene first; from 1.6.0 the check, private files kept out, and the upload |
+   | `noname-oneup-build-pipeline` | `Web_Bale` and `Dev_Bale` builds, smaller textures, start scene first; from 1.6.0 the one-click setup, the check, private files kept out, and the upload |
    | `noname-oneup-marketplace` | Bale wallet as a store, when the game sells things |
-   | `noname-oneup-localization` | Web start scene, when the game uses Unity Localization |
+   | `noname-oneup-localization` | Texts and fonts in a new game. An older game with its own copy of that code doesn't add it: the Bale package has a start scene for it |
 
    An older game that has one of these as its own code keeps it: list what is missing for web and ask the user.
-3. **Settings:** the bot's username in `OneUp/Bale/Config`; the `BALE` define in the build config; `priceType` IRR in `BaleStoreConfig`.
-4. **Start scene:** create it from `OneUp/Localization`. Without it a web build starts with no texts or fonts.
+3. **Set up:** run `OneUp/Bale/Set Up This Game` (Bale package 1.7.0 or later). It makes the configs, the web page, both Bale builds and the web start scene, and lists what is left. It never changes what is there, so run it again after adding something.
+4. **By hand:** the bot's username in `OneUp/Bale/Config`; `priceType` IRR in `BaleStoreConfig`.
 5. **Game code:**
 
    | Part | What the game does |
@@ -59,9 +59,9 @@ All of it on a branch, as a PR.
 | Other `noname-oneup` packages | Nothing. Consent, update check, notifications and rate us take care of web builds themselves from google-consent 1.1.1, game-update 1.0.4, firebase-notification 1.1.2 and rate-us 1.2.2 |
    | Shop | Uses the same store ids in Bale. Without a price the button shows the store warning and can't be pressed |
    | Waiting | No `Task.Delay` and no synchronous loading: both hang or fail on the web |
-   | Cloud save (server) | Lists its save files for `BaleSaves`, loads the newer one at start, shows `BaleSaveQuestion`. What was paid for survives either answer |
+   | Cloud save (server) | One `BaleGameSaves.Begin` with the save parts, the popup and the reload; the package does the rest. `KeepPaid` keeps what was paid for, whichever save the player picks. Test that |
    | Weekly list (server) | Sends its points to `BaleWeeklyList` and shows the rows on a page |
-   | Late purchases (server) | Gives the item when the purchase arrives at the next start |
+   | Late purchases (server) | `PurchaseDeliveryManager` of the marketplace package: set `GiveRewards`, call `Init` |
 
    For the weekly list's page use `GameObject/OneUp/Bale Weekly List` (Bale package 1.6.0 or later) and change only its look.
 
@@ -71,7 +71,8 @@ All of it on a branch, as a PR.
 
 ### 3. Host the web build
 - Any HTTPS host that sends no `X-Frame-Options`. For a test, GitHub Pages works: a **public** repo with the build in the root and an empty `.nojekyll`. Tell the user it is public and ask first. For release prefer a host in Iran.
-- It holds only web files. GitHub Pages cannot run the payment server.
+- With a server of the user's own (step 7), host the game there too: its setup makes the place and prints the web address and upload line. Decide before release: a game that moves to another address starts with empty device saves, and only cloud saves follow the player.
+- GitHub Pages holds only web files and cannot run the payment server.
 - Enter `uploadTo` and the web address in `OneUp/Bale/Server Settings`. Then `./Tools/Build/upload.sh Web_Bale` builds, uploads and compares every file online; use it for every update. It publishes, so run it only when the user asked for an upload. Never copy a build to the host by hand: a build can hold files that must stay private.
 - Open the address in a browser before giving it to BotFather.
 
@@ -97,6 +98,7 @@ Open the game three ways: main button, input bar button, direct link. Then play,
 3. Start with Bale's public **test wallet token** (in the payment section of docs.bale.ai): only the bot's owner can pay with it and no money moves.
 4. In `OneUp/Bale/Config` turn on the server, enter its address and the game id, then build and upload again.
 5. Check: `/start` gets the reply, prices show in toman, a test purchase gives the item, a purchase with the game closed right after paying arrives at the next start, a second device gets the save.
+6. After each release, look at `sudo bale-server-errors <game id>` on the server: errors from players' phones, without names.
 
 ### 8. Go live
 1. Repeat step 4 for the release bot and add it to the channel and group. Take the test bot out after the new one works.
