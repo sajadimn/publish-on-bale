@@ -44,7 +44,7 @@ All of it on a branch, as a PR.
    | Package | Gives |
    |---|---|
    | `noname-oneup-bale` | Player, invites, web page, the server, saves, weekly list |
-   | `noname-oneup-build-pipeline` | `Web_Bale` and `Dev_Bale` builds, smaller textures, start scene first |
+   | `noname-oneup-build-pipeline` | `Web_Bale` and `Dev_Bale` builds, smaller textures, start scene first; from 1.6.0 the check, private files kept out, and the upload |
    | `noname-oneup-marketplace` | Bale wallet as a store, when the game sells things |
    | `noname-oneup-localization` | Web start scene, when the game uses Unity Localization |
 
@@ -63,12 +63,16 @@ All of it on a branch, as a PR.
    | Weekly list (server) | Sends its points to `BaleWeeklyList` and shows the rows on a page |
    | Late purchases (server) | Gives the item when the purchase arrives at the next start |
 
+   For the weekly list's page use `GameObject/OneUp/Bale Weekly List` (Bale package 1.6.0 or later) and change only its look.
+
    Write the server parts now even if the server comes later: they stay off while the config has no server.
-6. **Build** `Web_Bale` and play the real build in Chrome: first screen, Persian text, tutorial, shop, a reload that keeps the save. The Editor does not show web faults.
+6. **Check** with `OneUp/Bale/Check Before Publishing` and fix what it lists. "Release build on the test bot" is expected until step 8.
+7. **Build** `Web_Bale` and play the real build in Chrome: first screen, Persian text, tutorial, shop, a reload that keeps the save. The Editor does not show web faults.
 
 ### 3. Host the web build
 - Any HTTPS host that sends no `X-Frame-Options`. For a test, GitHub Pages works: a **public** repo with the build in the root and an empty `.nojekyll`. Tell the user it is public and ask first. For release prefer a host in Iran.
 - It holds only web files. GitHub Pages cannot run the payment server.
+- Enter `uploadTo` and the web address in `OneUp/Bale/Server Settings`. Then `./Tools/Build/upload.sh Web_Bale` builds, uploads and compares every file online; use it for every update. It publishes, so run it only when the user asked for an upload. Never copy a build to the host by hand: a build can hold files that must stay private.
 - Open the address in a browser before giving it to BotFather.
 
 ### 4. Create the bot
@@ -96,8 +100,8 @@ Open the game three ways: main button, input bar button, direct link. Then play,
 
 ### 8. Go live
 1. Repeat step 4 for the release bot and add it to the channel and group. Take the test bot out after the new one works.
-2. Put the release bot's username and links in the game and server config. Replace every temporary price.
-3. Turn off `testBot` in `OneUp/Bale/Server Settings` and create the file again: the release tokens get their own names, because setup keeps a token it already has under the same name. The user runs the setup command again and enters the real tokens.
+2. Press `OneUp/Bale/Switch Test And Release Bot` and enter the release bot's username, web address and upload place. Each side keeps its own values, so switching back for a test is one click. Replace every temporary price.
+3. **Create The Server's File** again: the release tokens get their own names, because setup keeps a token it already has under the same name. The user runs the setup command again and enters the real tokens.
 4. Build, upload, and repeat the checks of steps 6 and 7 with one small real purchase by the user.
 
 ## Report
